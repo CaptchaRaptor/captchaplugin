@@ -42,6 +42,9 @@
   
   
   function openDB() {
+    // Use background.js's connection: it creates the stores, and a separate
+    // connection here would block its version upgrade.
+    if (typeof self.__openCaplogDB === 'function') return self.__openCaplogDB();
     return new Promise((resolve, reject) => {
       const req = indexedDB.open(CAP_DB_NAME);
       req.onsuccess = () => resolve(req.result);

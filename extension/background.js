@@ -365,14 +365,24 @@ importScripts(chrome.runtime.getURL('background_sqlite.js'));
             try { s3.createIndex('ts','ts',{unique:false}); } catch(e){}
           }
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error || new Error('caplog indexedDB open failed'));
+        req.onsuccess = () => {
+          const db = req.result;
+          // Never hold up a future version upgrade: close and reopen lazily.
+          db.onversionchange = () => { try { db.close(); } catch(e){} __caplogDBPromise = null; };
+          db.onclose = () => { __caplogDBPromise = null; };
+          resolve(db);
+        };
+        req.onerror = () => { __caplogDBPromise = null; reject(req.error || new Error('caplog indexedDB open failed')); };
       } catch(err){
+        __caplogDBPromise = null;
         reject(err);
       }
     });
     return __caplogDBPromise;
   }
+  // Shared with uploader.js so it never opens 'caplog' on its own (an unversioned
+  // open would create an empty v1 DB and block this upgrade).
+  self.__openCaplogDB = openCaplogDB;
 
   function withMeta(row) {
     if (!row || typeof row !== 'object') return row;
