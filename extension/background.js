@@ -631,5 +631,75 @@ async function initReportingKey() {
 
 initReportingKey();
 
+
+// ---- eventhook/loader.js in the page ("MAIN" world) ----
+// Registered here instead of in manifest.json: "world" in manifest content_scripts needs Chrome 111 /
+// Firefox 128, scripting.registerContentScripts with world 'MAIN' works from Chrome 102. Firefox before
+// 128 has no MAIN world: there the script is registered as an ordinary content script and moves itself
+// into the page (see eventhook/loader.js).
+const EVENTHOOK_SCRIPT = {
+  id: 'eventhook',
+  matches: ['*://*.google.com/recaptcha/*', '*://*.recaptcha.net/recaptcha/*'],
+  js: ['eventhook/loader.js'],
+  runAt: 'document_start',
+  allFrames: true,
+  world: 'MAIN',
+};
+
+async function ensureEventHook() {
+  const s = chrome.scripting;
+  if (!s?.registerContentScripts) return;
+  try {
+    if ((await s.getRegisteredContentScripts({ ids: [EVENTHOOK_SCRIPT.id] })).length) return;
+  } catch {}
+  try {
+    await s.registerContentScripts([EVENTHOOK_SCRIPT]);
+  } catch (e) {
+    const msg = String(e?.message || e);
+    if (/already/i.test(msg)) return;
+    if (!/world/i.test(msg)) { console.warn('[eventhook] register:', msg); return; }
+    const { world, ...noWorld } = EVENTHOOK_SCRIPT;
+    try { await s.registerContentScripts([noWorld]); }
+    catch (e2) { if (!/already/i.test(String(e2?.message || e2))) console.warn('[eventhook] register:', e2); }
+  }
+}
+
+ensureEventHook();
+chrome.runtime.onStartup.addListener(ensureEventHook);
+
+
+// ---- Site access ----
+// Firefox before 127 does not grant MV3 host permissions at install: the user has to allow them, so there
+// the page below opens after install when access is missing. Other browsers never get the page (without
+// access, e.g. a temporary install or revoked access, the popup shows an "Allow access" card instead).
+// Only the reCAPTCHA sites the content scripts run on: other host permissions (<all_urls> in the WS
+// build) may stay ungranted without breaking captcha solving.
+function requiredOrigins() {
+  const set = new Set();
+  for (const cs of chrome.runtime.getManifest().content_scripts || []) for (const p of cs.matches || []) set.add(p);
+  return [...set];
+}
+
+async function isFirefoxBefore127() {
+  try {
+    const info = await globalThis.browser?.runtime?.getBrowserInfo?.();
+    return info?.name === 'Firefox' && parseInt(info.version, 10) < 127;
+  } catch {
+    return false;
+  }
+}
+
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
+  ensureEventHook();
+  if (reason !== 'install' && reason !== 'update') return;
+  try {
+    if (!(await isFirefoxBefore127())) return;
+    if (await chrome.permissions.contains({ origins: requiredOrigins() })) return;
+    await chrome.tabs.create({ url: chrome.runtime.getURL('permissions.html') });
+  } catch (e) {
+    console.warn('[permissions]', e);
+  }
+});
+
 importScripts(chrome.runtime.getURL('uploader.js'));
 importScripts(chrome.runtime.getURL('ws/background_ws.js'));

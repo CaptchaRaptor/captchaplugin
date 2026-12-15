@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CaptchaPlugin: site access</title>
+  <link rel="stylesheet" href="popup.css">
+  <style>
+    html, body { width: auto; max-height: none; min-height: 100%; }
+    body > * { max-width: 520px; margin-left: auto; margin-right: auto; }
+    body { padding: 40px 16px; }
+    .hidden { display: none !important; }
+    .btn.full { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>CaptchaPlugin by Raptor</h1>
+  </div>
+
+  <section class="card" id="need">
+    <h2>Allow access to reCAPTCHA</h2>
+    <p class="small help">
+      To solve captchas, the extension needs access to the reCAPTCHA frames on google.com and recaptcha.net.
+      Your browser does not grant it automatically. Click the button and confirm in the browser prompt.
+    </p>
+    <button id="allow" class="btn full">Allow access</button>
+    <p id="denied" class="small help hidden">Access was not granted. Click the button again to retry.</p>
+  </section>
+
+  <section class="card hidden" id="done">
+    <h2>Access granted</h2>
+    <p class="small help">The extension is ready. Reload pages with a captcha that are already open. You can close this tab.</p>
+  </section>
+
+  <script type="module" src="permissions.js"></script>
+</body>
+</html>

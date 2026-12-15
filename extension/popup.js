@@ -1,4 +1,6 @@
 
+import { hasSiteAccess, requestSiteAccess } from './site_access.js';
+
 const $  = id  => document.getElementById(id);
 const qq = sel => document.querySelector(sel);
 
@@ -12,6 +14,13 @@ $('open_reports').addEventListener('click', () => show('reports'));
 $('open_timeouts').addEventListener('click', () => show('timeouts'));
 $('back_main').addEventListener('click',  () => show('main'));
 $('back_main_t').addEventListener('click', () => show('main'));
+
+
+// Site access (Firefox before 127 does not grant it at install).
+hasSiteAccess().then(ok => $('perm_card').classList.toggle('hidden', ok));
+$('perm_allow').addEventListener('click', () => {
+  requestSiteAccess().then(ok => $('perm_card').classList.toggle('hidden', ok));
+});
 
 
 const defaults = {

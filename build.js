@@ -5,10 +5,10 @@
 //   node build.js [target...] [--out dist]
 //
 // Targets (default: all):
-//   chrome       Chrome 111+
-//   chrome-ws    Chrome 116+ with the Anti-Captcha service (ws-addon)
-//   firefox      Firefox 128+
-//   firefox-ws   Firefox 128+ with the Anti-Captcha service (ws-addon/firefox)
+//   chrome       Chrome 109+
+//   chrome-ws    Chrome 109+ with the Anti-Captcha service (ws-addon)
+//   firefox      Firefox 115+
+//   firefox-ws   Firefox 115+ with the Anti-Captcha service (ws-addon/firefox)
 //
 // Each package is written as <out>/captchaplugin-<target>/ and .zip. Chrome: load the folder
 // in chrome://extensions (Developer mode -> Load unpacked). Firefox installs only signed
@@ -76,7 +76,7 @@ function buildFirefox(dir, ws, v) {
       out.browser_specific_settings = {
         gecko: {
           id: 'captchaplugin@captcharaptor',
-          strict_min_version: '128.0',
+          strict_min_version: '115.0',
           data_collection_permissions: { required: ['none'], optional: ['technicalAndInteraction'] },
         },
       };
@@ -94,7 +94,7 @@ function buildFirefox(dir, ws, v) {
     }
     copyDir(path.join(WS, 'firefox', 'ws'), path.join(dir, 'ws'));
     const p = out.permissions;
-    p.splice(p.indexOf('alarms') + 1, 0, 'scripting', 'proxy');
+    p.splice(p.indexOf('alarms') + 1, 0, ...['scripting', 'proxy'].filter(x => !p.includes(x)));
     p.push('tabs', 'webRequest', 'webRequestBlocking', 'webRequestFilterResponse');
     out.host_permissions.push('<all_urls>');
   }

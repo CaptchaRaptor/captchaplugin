@@ -13,19 +13,20 @@ A browser extension that automatically solves reCAPTCHA image challenges using a
 
 Ready packages are on the [Releases](https://github.com/CaptchaRaptor/captchaplugin/releases) page.
 
-### Chrome (111+)
+### Chrome (109+)
 
-1. Download `captchaplugin-chrome-*.zip` (or `captchaplugin-chrome-ws-*.zip` with the Anti-Captcha service, Chrome 116+) and unzip it
+1. Download `captchaplugin-chrome-*.zip` (or `captchaplugin-chrome-ws-*.zip` with the Anti-Captcha service) and unzip it
 2. Open `chrome://extensions`
 3. Enable **Developer mode** (top-right toggle)
 4. Click **Load unpacked** and select the unzipped folder
 
 You can also load the `extension/` folder of this repository the same way.
 
-### Firefox (128+)
+### Firefox (115+)
 
 Download `captchaplugin-firefox-*.xpi` (or `captchaplugin-firefox-ws-*.xpi` with the Anti-Captcha service),
-open it in Firefox and confirm the installation.
+open it in Firefox and confirm the installation. Firefox before 127 does not grant site access at install: the
+extension opens a page with an **Allow access** button (also shown in its popup), click it and confirm.
 
 ### Anti-Captcha service
 

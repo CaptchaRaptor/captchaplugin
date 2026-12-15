@@ -106,21 +106,28 @@ self.WS_MODE_AVAILABLE = true;
   // ---- recaptcha_frame_watch.js content script registration ----
   async function ensureRecaptchaFrameWatcher() {
     if (!chrome.scripting) return;
+    const script = {
+      id: 'ws-recaptcha-frames',
+      matches: [
+        'https://www.google.com/recaptcha/*',
+        'https://www.recaptcha.net/recaptcha/*',
+      ],
+      js: ['ws/recaptcha_frame_watch.js'],
+      runAt: 'document_start',
+      world: 'MAIN',
+      allFrames: true,
+    };
+    try { await chrome.scripting.unregisterContentScripts({ ids: ['ws-recaptcha-frames'] }); } catch {}
     try {
-      try { await chrome.scripting.unregisterContentScripts({ ids: ['ws-recaptcha-frames'] }); } catch {}
-      await chrome.scripting.registerContentScripts([{
-        id: 'ws-recaptcha-frames',
-        matches: [
-          'https://www.google.com/recaptcha/*',
-          'https://www.recaptcha.net/recaptcha/*',
-        ],
-        js: ['ws/recaptcha_frame_watch.js'],
-        runAt: 'document_start',
-        world: 'MAIN',
-        allFrames: true,
-      }]);
+      await chrome.scripting.registerContentScripts([script]);
     } catch (e) {
-      const msg = String(e?.message || e);
+      let msg = String(e?.message || e);
+      if (/world/i.test(msg)) {
+        // Firefox before 128: no MAIN world; recaptcha_frame_watch.js moves itself into the page.
+        const { world, ...noWorld } = script;
+        try { await chrome.scripting.registerContentScripts([noWorld]); return; }
+        catch (e2) { msg = String(e2?.message || e2); }
+      }
       if (!msg.toLowerCase().includes('already registered')) console.warn('[ws] ensureRecaptchaFrameWatcher:', msg);
     }
   }
@@ -371,14 +378,20 @@ self.WS_MODE_AVAILABLE = true;
   // ---- Well done page ----
   async function showWellDone(tabId) {
     if (!Number.isInteger(tabId)) return;
+    const inject = {
+      target: { tabId },
+      world: 'MAIN',
+      args: [`<!doctype html><html><head><meta charset="utf-8"><title>WELL DONE</title></head><body style="font:16px/1.4 sans-serif;padding:24px;">WELL DONE</body></html>`],
+      func: (h) => { try { window.stop(); } catch {} document.open(); document.write(h); document.close(); },
+    };
     try {
-      await chrome.scripting.executeScript({
-        target: { tabId },
-        world: 'MAIN',
-        args: [`<!doctype html><html><head><meta charset="utf-8"><title>WELL DONE</title></head><body style="font:16px/1.4 sans-serif;padding:24px;">WELL DONE</body></html>`],
-        func: (h) => { try { window.stop(); } catch {} document.open(); document.write(h); document.close(); },
-      });
-    } catch {}
+      await chrome.scripting.executeScript(inject);
+    } catch (e) {
+      // Firefox before 128 has no MAIN world: write the page from the content script.
+      if (!/world/i.test(String(e?.message || e))) return;
+      const { world, ...noWorld } = inject;
+      try { await chrome.scripting.executeScript(noWorld); } catch {}
+    }
   }
 
   // ---- Tab management ----
@@ -459,7 +472,6 @@ self.WS_MODE_AVAILABLE = true;
   async function installRecaptchaWatcher(tabId) {
     await chrome.scripting.executeScript({
       target: { tabId },
-      world: 'ISOLATED',
       func: () => {
         if (globalThis.__wsRecaptchaWatcherInstalled) return;
         globalThis.__wsRecaptchaWatcherInstalled = true;
@@ -531,7 +543,6 @@ self.WS_MODE_AVAILABLE = true;
     // Also scan inside reCAPTCHA iframes for errors
     await chrome.scripting.executeScript({
       target: { tabId, allFrames: true },
-      world: 'ISOLATED',
       func: () => {
         try {
           const host = String(location.hostname || '').toLowerCase();

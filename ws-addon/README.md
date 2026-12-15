@@ -8,7 +8,7 @@ Tasks are submitted using the standard 2captcha or AntiCaptcha API format. Full 
 
 ## Requirements
 
-- Chrome 116+ or Firefox 128+
+- Chrome 109+ or Firefox 115+
 - An API key from https://captchaplugin.com/keys.php
 
 ## Getting an API key
@@ -42,7 +42,6 @@ Compared to the base extension, this addon:
 
 - Replaces the WS stub (`ws/background_ws.js`) with the full WebSocket implementation
 - Updates `manifest.json` to add the required permissions: `tabs`, `debugger`, `offscreen`
-- Raises the minimum Chrome version from 111 to 116
 
 ## How it works
 

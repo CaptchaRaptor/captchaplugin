@@ -1,6 +1,6 @@
 {
   "name": "Free AI ReCaptcha Solver by Raptor",
-  "version": "0.2.4832",
+  "version": "0.2.4932",
   "description": "Automatically solves ReCaptcha images using a built-in neural network. Completely free. No registration or key purchase required.",
   "default_locale": "en",
   "web_accessible_resources": [
@@ -26,16 +26,6 @@
     }
   ],
   "content_scripts": [
-    {
-      "matches": [
-        "*://*.google.com/recaptcha/*",
-        "*://*.recaptcha.net/recaptcha/*"
-      ],
-      "js": ["eventhook/loader.js"],
-      "run_at": "document_start",
-      "all_frames": true,
-      "world": "MAIN"
-    },
     {
       "matches": [
         "*://*.google.com/recaptcha/*",
@@ -69,7 +59,7 @@
   "background": {
     "service_worker": "background.js"
   },
-  "minimum_chrome_version": "116",
+  "minimum_chrome_version": "109",
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
   },
@@ -83,5 +73,5 @@
   "*://*.recaptcha.net/recaptcha/*",
   "<all_urls>"
 ],
-  "version_name": "0.2.4832"
+  "version_name": "0.2.4932"
 }
