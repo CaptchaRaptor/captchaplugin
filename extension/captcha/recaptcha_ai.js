@@ -4,22 +4,22 @@ const DEBUG = false;
 const THR = {
   type : {
       default       : 0.50,
-      hydrants      : 0.144,
-      bridges       : 0.629,
-      boats         : 0.13,
-      cars          : 0.205,
-      crosswalks    : 0.61,
-      taxi          : 0.386,
-      bicycles      : 0.423,
-      trafficlights : 0.331,
-      motorcycles   : 0.273,
-      stairs        : 0.168,
-      mountains     : 0.25,
-      tractors      : 0.39,
-      buses         : 0.535,
-      palm          : 0.446,
-      parkingmeter  : 0.126,
-      chimney       : 0.222, 
+      boats         : 0.123,
+      motorcycles   : 0.35,
+      palm          : 0.432,
+      parkingmeter  : 0.132,
+      stairs        : 0.209,
+      taxi          : 0.344,
+      tractors      : 0.429,
+      bicycles      : 0.433,
+      cars          : 0.196,
+      hydrants      : 0.305,
+      crosswalks    : 0.834,
+      buses         : 0.592,
+      trafficlights : 0.29,
+      bridges       : 0.636,
+      chimney       : 0.263,
+      mountains     : 0.23,
   },
 };
 
@@ -29,7 +29,7 @@ const THR = {
 let ortP;
 async function ort() {
   if (!ortP) {
-    ortP = import(chrome.runtime.getURL('libs/onnxruntime-web/ort.esm.js')).catch(err => {
+    ortP = import(chrome.runtime.getURL('libs/onnxruntime-web/ort.wasm.min.mjs')).catch(err => {
       console.error('[ort] Failed to load ONNX Runtime module:', err);
       ortP = undefined;
       throw err;
